@@ -1,0 +1,38 @@
+# Runtime state
+jobs.db
+chroma_db/
+
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+
+# Input documents (datos de usuario — no se versionan)
+docs/*.pdf
+
+# Output artifacts (granular — allows committing directory skeleton via .gitkeep)
+output/modules/*.json
+output/images/
+output/tables/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

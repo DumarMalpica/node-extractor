@@ -1,0 +1,12 @@
+# Patrones EntityRuler (formato JSONL: un patrón JSON por línea).
+# Tienen prioridad sobre el NER del modelo. Útiles para capturar términos de
+# dominio que el modelo genérico no reconoce, o para forzar una etiqueta.
+# Las líneas que empiezan con # se ignoran.
+#
+# Formato: {"label": "ETIQUETA", "pattern": "texto exacto"}
+#      o:  {"label": "ETIQUETA", "pattern": [{"LOWER": "..."}, {"LOWER": "..."}]}
+#
+# Ejemplos (descoméntalos / edítalos según tu dominio):
+# {"label": "PRODUCTO", "pattern": "Foro de Emergencia"}
+# {"label": "PLATO", "pattern": [{"LOWER": "tinga"}, {"LOWER": "de"}, {"LOWER": "pollo"}]}
+# {"label": "NORMA", "pattern": [{"LOWER": "artículo"}, {"IS_DIGIT": true}]}

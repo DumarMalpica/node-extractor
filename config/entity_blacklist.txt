@@ -1,0 +1,9 @@
+# Términos que el extractor de entidades debe descartar SIEMPRE.
+# Uno por línea. Se normalizan (minúsculas, sin acentos) antes de comparar.
+# Las líneas que empiezan con # son comentarios.
+#
+# Añade aquí falsos positivos frecuentes de tu dominio. Ejemplos:
+# nota
+# figura
+# tabla
+# anexo

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGraph AI — Inteligencia Documental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app-container">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="logo-container">
+      <div class="logo-icon-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/>
+          <line x1="12" y1="7.5" x2="5" y2="16.3"/><line x1="12" y1="7.5" x2="19" y2="16.3"/>
+          <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/>
+        </svg>
+      </div>
+      <div class="logo-text-wrap">
+        <span class="logo-text">DocGraph AI</span>
+        <span class="logo-tagline">Inteligencia Documental</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li data-tab="extraccion" class="active" onclick="switchTab('extraccion')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <span>Extracción</span>
+        </li>
+        <li data-tab="nodos" onclick="switchTab('nodos')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="5" r="2.5"/><circle cx="4" cy="18" r="2.5"/><circle cx="20" cy="18" r="2.5"/><path d="M11 7.5l-5.5 8.5M13 7.5l5.5 8.5M6 18h12"/></svg>
+          <span>Nodos</span>
+        </li>
+        <li data-tab="consultas" onclick="switchTab('consultas')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span>Consultas IA</span>
+        </li>
+        <li data-tab="historial" onclick="switchTab('historial')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Historial</span>
+        </li>
+        <li data-tab="ajustes" onclick="switchTab('ajustes')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Ajustes</span>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-section-title">FUENTES DE DOCUMENTOS</span>
+      <ul>
+        <li class="source-item active">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          <span class="source-name">Carpeta /docs</span>
+          <span class="status-dot-active">Activo</span>
+        </li>
+        <li class="source-item" onclick="triggerFileInput()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Subir documentos</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar">DM</div>
+        <div class="user-info">
+          <span class="username">Dumar Malpica</span>
+          <span class="email">dumarmalpica66@gmail.com</span>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="color:var(--text-light);flex-shrink:0"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ CONTENT WRAPPER (tabs) ═══ -->
+  <div class="content-wrapper">
+
+    <!-- ── TAB: EXTRACCIÓN ── -->
+    <div id="tab-extraccion" class="tab-panel active">
+      <main class="main-content">
+
+        <!-- COL LEFT: Gestión documental -->
+        <section class="grid-card column-left">
+          <div class="panel-hdr">
+            <h2>Gestión Documental</h2>
+            <p class="card-subtitle">Administra tus archivos PDF</p>
+          </div>
+
+          <div class="upload-container" id="drop-zone">
+            <input type="file" id="file-input" accept=".pdf" multiple style="display:none">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <p class="upload-title">Arrastra tus PDFs aquí</p>
+            <button class="btn btn-primary" onclick="triggerFileInput()">Seleccionar archivos</button>
+            <p class="upload-formats">PDF · Máx 50 MB por archivo</p>
+            <div class="upload-modes">
+              <span class="mode-badge folder">📁 /docs Backend</span>
+              <span class="upload-sep">·</span>
+              <span class="mode-badge web">🌐 Subida Web</span>
+            </div>
+          </div>
+
+          <div class="processed-container">
+            <div class="card-header-inline">
+              <div><h2>Documentos procesados</h2></div>
+              <span class="status-badge green-badge active-badge" id="auto-proc-badge">Activo</span>
+            </div>
+
+            <div class="search-filter-row">
+              <div class="search-box">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="doc-search" placeholder="Buscar documentos..." oninput="filterDocuments()">
+              </div>
+              <div class="select-wrapper">
+                <select id="doc-status-filter" onchange="filterDocuments()">
+                  <option value="Todos">Todos</option>
+                  <option value="Procesado">Procesado</option>
+                  <option value="Procesando">Procesando</option>
+                  <option value="Error">Error</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="doc-list-wrapper">
+              <div class="doc-list" id="doc-list-container">
+                <div class="loader-placeholder">Cargando documentos...</div>
+              </div>
+            </div>
+
+            <div class="pagination">
+              <span class="pagination-info" id="pagination-info">–</span>
+              <div class="pagination-controls">
+                <button class="btn-icon" id="prev-page" onclick="changePage(-1)">‹</button>
+                <button class="btn-icon" id="next-page" onclick="changePage(1)">›</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="auto-processing-card">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue-light);flex-shrink:0;margin-top:1px"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <div>
+              <span class="auto-proc-title">Procesamiento automático activo</span>
+              <p class="auto-proc-desc">Los PDFs en /docs se detectan y procesan cada 10 segundos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- COL MIDDLE: Grafo -->
+        <section class="grid-card column-middle">
+          <div class="card-header-main">
+            <div>
+              <h2>Grafo de conocimiento</h2>
+              <p class="card-subtitle">Selecciona un documento para visualizar nodos y relaciones</p>
+            </div>
+            <button class="btn btn-secondary btn-icon-text" id="btn-refresh-graph" onclick="loadGraphData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Actualizar</span>
+            </button>
+          </div>
+
+          <div class="category-pills" id="category-pills-container">
+            <button class="pill active" onclick="filterGraph('Todos')" id="pill-all">Todos <span class="count" id="count-all">–</span></button>
+            <button class="pill" onclick="filterGraph('Entidad')" id="pill-entity">Entidades <span class="count" id="count-entity">–</span></button>
+            <button class="pill" onclick="filterGraph('Concepto')" id="pill-concept">Conceptos <span class="count" id="count-concept">–</span></button>
+            <button class="pill" onclick="filterGraph('Clausula')" id="pill-clause">Cláusulas <span class="count" id="count-clause">–</span></button>
+            <button class="pill" onclick="filterGraph('Relacion')" id="pill-rel">Relaciones <span class="count" id="count-rel">–</span></button>
+          </div>
+
+          <div class="graph-canvas-container">
+            <div id="graph-network-view" class="graph-network-view"></div>
+
+            <div class="floating-controls">
+              <button class="control-btn" onclick="zoomGraph(1.2)" title="Acercar">+</button>
+              <button class="control-btn" onclick="zoomGraph(0.8)" title="Alejar">−</button>
+              <button class="control-btn" onclick="resetZoomGraph()" title="Reajustar" style="font-size:11px">⊡</button>
+              <button class="control-btn" onclick="fitGraph()" title="Centrar" style="font-size:11px">⊕</button>
+            </div>
+
+            <div class="canvas-toolbar">
+              <div class="canvas-search">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="node-search" placeholder="Buscar nodo..." oninput="searchNodeInGraph()">
+              </div>
+              <button class="toolbar-btn" onclick="toggleFullscreen()" title="Pantalla completa">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6m0 0v6m0-6l-7 7M9 21H3m0 0v-6m0 6l7-7"/></svg>
+              </button>
+              <button class="toolbar-btn" onclick="toggleGridView()" title="Cuadrícula">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </button>
+            </div>
+
+            <div class="graph-legend">
+              <div class="legend-item"><span class="legend-dot purple"></span><span>Documento</span></div>
+              <div class="legend-item"><span class="legend-dot blue"></span><span>Entidad</span></div>
+              <div class="legend-item"><span class="legend-dot green"></span><span>Concepto</span></div>
+              <div class="legend-item"><span class="legend-dot pink"></span><span>Cláusula</span></div>
+              <div class="legend-item"><span class="legend-dot yellow"></span><span>Relación</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COL RIGHT: Asistente IA -->
+        <section class="grid-card column-right">
+          <div class="card-header-inline ai-hdr">
+            <div class="assistant-title-row">
+              <div class="ai-live-dot"></div>
+              <div>
+                <h2>Asistente IA</h2>
+                <span class="card-subtitle">Consulta inteligente de documentos</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabs-row">
+            <button class="tab-btn active" id="tab-natural" onclick="switchAiTab('natural')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              Lenguaje natural
+            </button>
+            <button class="tab-btn" id="tab-cypher" onclick="switchAiTab('cypher')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Cypher
+            </button>
+          </div>
+
+          <div class="assistant-content">
+            <div class="query-box">
+              <textarea id="query-input" placeholder="Escribe tu pregunta sobre los documentos..." rows="3"></textarea>
+              <button class="send-btn" id="btn-send-query" onclick="sendAiQuery()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </button>
+            </div>
+
+            <div class="results-container" id="ai-results-container">
+              <div class="ai-empty-state" id="ai-empty-state">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--primary-light);margin-bottom:12px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                <p>Selecciona un documento y escribe tu pregunta para comenzar.</p>
+              </div>
+
+              <div class="ai-skeleton" id="ai-skeleton" style="display:none">
+                <div class="skeleton-line title"></div>
+                <div class="skeleton-line long"></div>
+                <div class="skeleton-line medium"></div>
+                <div class="skeleton-line short"></div>
+              </div>
+
+              <div class="ai-output" id="ai-output" style="display:none">
+                <div class="result-block">
+                  <h3>Respuesta generada</h3>
+                  <div class="answer-content text-block" id="ai-answer-text"></div>
+                </div>
+
+                <div class="result-block" id="answer-path-block">
+                  <h3>Ruta de la respuesta</h3>
+                  <p class="block-subtitle">Camino de nodos que la IA siguió en el grafo</p>
+                  <div class="answer-path-flow" id="ai-answer-path-flow"></div>
+                </div>
+
+                <div class="result-block" id="visited-nodes-block">
+                  <h3 id="visited-nodes-title">Nodos visitados</h3>
+                  <div class="visited-nodes-list" id="ai-visited-nodes-list"></div>
+                </div>
+
+                <div class="ai-metadata-footer">
+                  <span class="exec-time" id="ai-exec-time">–</span>
+                  <button class="cypher-link-btn" onclick="openCypherModal()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    <span>Ver consulta Cypher</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ── TAB: NODOS ── -->
+    <div id="tab-nodos" class="tab-panel">
+      <div class="full-page-panel">
+        <div class="full-panel-header">
+          <div>
+            <h2>Explorador de Nodos</h2>
+            <p class="card-subtitle" id="nodos-doc-subtitle">Selecciona un documento para ver sus nodos</p>
+          </div>
+          <div class="nodos-header-actions">
+            <div class="select-wrapper">
+              <select id="nodos-type-filter" onchange="filterNodesTable()">
+                <option value="Todos">Todos los tipos</option>
+                <option value="Documento">Documento</option>
+                <option value="Concepto">Concepto</option>
+                <option value="Clausula">Cláusula</option>
+                <option value="Entidad">Entidad</option>
+              </select>
+            </div>
+            <div class="search-box" style="width:220px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="nodos-search" placeholder="Buscar nodo..." oninput="filterNodesTable()">
+            </div>
+            <button class="btn btn-secondary btn-icon-text" onclick="exportNodesCSV()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nodos-stats-row" id="nodos-stats-row"></div>
+
+        <div class="nodes-table-wrapper" id="nodes-table-container">
+          <div class="loader-placeholder" style="padding:3rem 0">
+            Selecciona un documento desde la pestaña <strong>Extracción</strong> para explorar sus nodos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: CONSULTAS IA ── -->
+    <div id="tab-consultas" class="tab-panel">
+      <div class="consultas-layout">
+
+        <!-- Main AI panel -->
+        <div class="consultas-main-panel">
+          <div class="full-panel-header" style="border-bottom:1px solid var(--border-light)">
+            <div class="assistant-title-row">
+              <div class="ai-live-dot"></div>
+              <div>
+                <h2>Asistente IA</h2>
+                <span class="card-subtitle">Consulta inteligente sobre documentos</span>
+              </div>
+            </div>
+            <div class="tabs-row" style="margin:0;border:none;padding:0">
+              <button class="tab-btn active" id="tab-natural-full" onclick="switchAiTabFull('natural')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                Lenguaje natural
+              </button>
+              <button class="tab-btn" id="tab-cypher-full" onclick="switchAiTabFull('cypher')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                Cypher
+              </button>
+            </div>
+          </div>
+
+          <div class="consultas-body">
+            <div class="query-box-full">
+              <textarea id="query-input-full" placeholder="Escribe tu pregunta sobre el documento activo..." rows="4"></textarea>
+              <button class="send-btn" onclick="sendAiQueryFull()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </button>
+            </div>
+
+            <div id="full-ai-empty" class="ai-empty-state" style="flex:1">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--primary-light);margin-bottom:12px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              <p>Escribe una pregunta para comenzar la consulta sobre el documento activo.</p>
+            </div>
+            <div id="full-ai-skeleton" class="ai-skeleton" style="display:none;padding:1.5rem">
+              <div class="skeleton-line title"></div>
+              <div class="skeleton-line long"></div>
+              <div class="skeleton-line medium"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+            <div id="full-ai-output" class="ai-output" style="display:none;overflow-y:auto;flex:1;padding:1.5rem">
+              <div class="result-block">
+                <h3>Respuesta generada</h3>
+                <div class="answer-content text-block" id="full-ai-answer-text"></div>
+              </div>
+              <div class="result-block" id="full-answer-path-block">
+                <h3>Ruta de la respuesta</h3>
+                <div class="answer-path-flow" id="full-ai-answer-path-flow"></div>
+              </div>
+              <div class="ai-metadata-footer">
+                <span class="exec-time" id="full-ai-exec-time">–</span>
+                <button class="cypher-link-btn" onclick="openCypherModal()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                  <span>Ver Cypher</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History sidebar -->
+        <div class="consultas-history-panel">
+          <div class="full-panel-header" style="border-bottom:1px solid var(--border-light)">
+            <div>
+              <h2>Historial reciente</h2>
+              <span class="card-subtitle">Últimas consultas realizadas</span>
+            </div>
+            <button class="btn-text-danger" onclick="clearHistorial()">Limpiar</button>
+          </div>
+          <div class="history-sidebar-list" id="history-sidebar-list">
+            <div class="loader-placeholder" style="padding:2rem 1rem;text-align:center;font-size:12px;color:var(--text-light)">Sin consultas recientes.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── TAB: HISTORIAL ── -->
+    <div id="tab-historial" class="tab-panel">
+      <div class="full-page-panel">
+        <div class="full-panel-header">
+          <div>
+            <h2>Historial de consultas</h2>
+            <p class="card-subtitle">Registro completo de consultas realizadas al Asistente IA</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="search-box" style="width:220px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="historial-search" placeholder="Buscar en historial..." oninput="filterHistorial()">
+            </div>
+            <button class="btn btn-secondary" onclick="clearHistorial()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              Limpiar historial
+            </button>
+          </div>
+        </div>
+
+        <div class="historial-list-container" id="historial-list-container">
+          <div class="loader-placeholder" style="padding:4rem 0;text-align:center">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color:var(--text-light);margin-bottom:12px"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p style="color:var(--text-light);font-size:13px">No hay consultas en el historial todavía.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: AJUSTES ── -->
+    <div id="tab-ajustes" class="tab-panel">
+      <div class="full-page-panel">
+        <div class="full-panel-header">
+          <div>
+            <h2>Configuración</h2>
+            <p class="card-subtitle">Gestiona las conexiones y parámetros del sistema</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveAjustes()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Guardar configuración
+          </button>
+        </div>
+
+        <div class="ajustes-grid">
+
+          <!-- Status cards -->
+          <div class="ajustes-section">
+            <h3 class="ajustes-section-title">Estado de conexiones</h3>
+            <div class="status-cards-row">
+              <div class="status-card" id="status-card-anthropic">
+                <div class="status-card-icon" style="background:var(--primary-bg)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <div class="status-card-info">
+                  <span class="status-card-name">Anthropic API</span>
+                  <span class="status-card-val" id="sc-anthropic">Verificando...</span>
+                </div>
+                <div class="status-card-badge" id="sc-anthropic-badge">–</div>
+              </div>
+
+              <div class="status-card" id="status-card-neo4j">
+                <div class="status-card-icon" style="background:var(--blue-bg)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.75"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div class="status-card-info">
+                  <span class="status-card-name">Neo4j</span>
+                  <span class="status-card-val" id="sc-neo4j">Verificando...</span>
+                </div>
+                <div class="status-card-badge" id="sc-neo4j-badge">–</div>
+              </div>
+
+              <div class="status-card" id="status-card-mongodb">
+                <div class="status-card-icon" style="background:var(--green-bg)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.75"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div class="status-card-info">
+                  <span class="status-card-name">MongoDB</span>
+                  <span class="status-card-val" id="sc-mongodb">Verificando...</span>
+                </div>
+                <div class="status-card-badge" id="sc-mongodb-badge">–</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MongoDB config -->
+          <div class="ajustes-section">
+            <h3 class="ajustes-section-title">MongoDB</h3>
+            <div class="ajustes-form">
+              <div class="form-group">
+                <label class="form-label">URI de conexión</label>
+                <input type="text" class="form-input" id="aj-mongodb-uri" placeholder="mongodb://localhost:27017 o mongodb+srv://...">
+                <p class="form-hint">Deja vacío para desactivar el almacenamiento en MongoDB. Los PDFs se guardan en GridFS.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Neo4j config -->
+          <div class="ajustes-section">
+            <h3 class="ajustes-section-title">Neo4j Graph Database</h3>
+            <div class="ajustes-form two-col">
+              <div class="form-group">
+                <label class="form-label">URI Bolt</label>
+                <input type="text" class="form-input" id="aj-neo4j-uri" placeholder="bolt://localhost:7687">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" class="form-input" id="aj-neo4j-user" placeholder="neo4j">
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-input" id="aj-neo4j-password" placeholder="••••••••">
+              </div>
+            </div>
+          </div>
+
+          <!-- Processing config -->
+          <div class="ajustes-section">
+            <h3 class="ajustes-section-title">Configuración de procesamiento</h3>
+            <div class="ajustes-form">
+              <div class="form-group">
+                <label class="form-label">Máximo de páginas por documento</label>
+                <input type="number" class="form-input" id="aj-max-pages" placeholder="Dejar vacío = todas las páginas" min="1" max="500" style="max-width:260px">
+                <p class="form-hint">Limitar páginas reduce drásticamente el tiempo. Ej: 20 páginas ≈ 30 seg, 80 páginas ≈ 3 min.</p>
+              </div>
+              <div style="display:flex;gap:24px;flex-wrap:wrap">
+                <label class="toggle-label">
+                  <input type="checkbox" id="aj-skip-llm" class="toggle-cb">
+                  <span class="toggle-track"></span>
+                  <div>
+                    <span class="toggle-title">Modo ultrarrápido (sin IA)</span>
+                    <span class="toggle-desc">Extrae texto y tablas sin llamar a Claude. Velocidad ~10×. Sin títulos ni resúmenes automáticos.</span>
+                  </div>
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="aj-skip-images" class="toggle-cb">
+                  <span class="toggle-track"></span>
+                  <div>
+                    <span class="toggle-title">Omitir extracción de imágenes</span>
+                    <span class="toggle-desc">No renderiza páginas como PNG. Ahorra 10-30 seg en documentos con muchas páginas.</span>
+                  </div>
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="aj-use-mongodb" class="toggle-cb">
+                  <span class="toggle-track"></span>
+                  <div>
+                    <span class="toggle-title">Guardar en MongoDB</span>
+                    <span class="toggle-desc">Sincroniza PDFs y resultados en MongoDB Atlas. Desactívalo para procesamiento solo local (más rápido).</span>
+                  </div>
+                </label>
+              </div>
+              <button class="btn btn-secondary" style="align-self:flex-start" onclick="saveProcConfig()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Aplicar configuración
+              </button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="ajustes-section">
+            <h3 class="ajustes-section-title">Acciones del sistema</h3>
+            <div class="ajustes-actions-row">
+              <button class="action-card-btn" onclick="reprocessAll()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span class="action-card-title">Reprocesar documentos</span>
+                <span class="action-card-desc">Vuelve a extraer y analizar todos los PDFs</span>
+              </button>
+              <button class="action-card-btn danger" onclick="clearGraphConfirm()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                <span class="action-card-title">Limpiar grafo Neo4j</span>
+                <span class="action-card-desc">Elimina todos los nodos y relaciones de Neo4j</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.content-wrapper -->
+</div><!-- /.app-container -->
+
+<!-- ═══ CYPHER MODAL ═══ -->
+<div class="dialog-backdrop" id="cypher-modal">
+  <div class="dialog-card">
+    <div class="dialog-header">
+      <h2>Consulta Cypher ejecutada</h2>
+      <button class="dialog-close" onclick="closeCypherModal()">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p>Consulta generada automáticamente por la IA para interrogar Neo4j:</p>
+      <div class="code-wrapper">
+        <pre><code id="cypher-code-block">// Sin consulta ejecutada todavía</code></pre>
+        <button class="btn btn-secondary btn-copy" onclick="copyCypherCode()">
+          <span class="material-icons-round" style="font-size:14px">content_copy</span>
+          Copiar
+        </button>
+      </div>
+      <div class="connected-db-info">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Ejecuta en Neo4j Browser: <strong>http://localhost:7474</strong></span>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn btn-primary" onclick="closeCypherModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOASTS ═══ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

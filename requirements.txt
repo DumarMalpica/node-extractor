@@ -1,0 +1,19 @@
+pdfplumber==0.11.4
+pypdf>=3.0.0
+Pillow>=10.0.0
+cryptography==38.0.4
+anthropic==0.40.0
+pydantic==2.9.2
+python-dotenv==1.0.1
+neo4j>=5.0.0
+fastapi>=0.100.0
+uvicorn>=0.20.0
+python-multipart>=0.0.6
+pymongo>=4.0.0
+tenacity>=8.2.0
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+spacy>=3.7.0
+# Modelo de español para NER (se instala vía pip para que funcione también en Railway).
+# Alternativa local equivalente: python -m spacy download es_core_news_md
+es_core_news_md @ https://github.com/explosion/spacy-models/releases/download/es_core_news_md-3.8.0/es_core_news_md-3.8.0-py3-none-any.whl

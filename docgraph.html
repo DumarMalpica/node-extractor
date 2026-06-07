@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGraph AI — Inteligencia Documental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FC;--surface:#fff;--border:#E9EAED;--border-light:#F1F2F6;
+  --text-1:#111827;--text-2:#6B7280;--text-3:#9CA3AF;
+  --p:#7C3AED;--p-l:#8B5CF6;--p-ll:#A78BFA;--p-bg:#F5F3FF;--p-br:#DDD6FE;
+  --blue:#2563EB;--blue-l:#3B82F6;--blue-bg:#EFF6FF;
+  --green:#10B981;--green-bg:#ECFDF5;--green-br:#A7F3D0;
+  --amber:#D97706;--amber-bg:#FFFBEB;
+  --sh-sm:0 1px 2px rgba(0,0,0,.05);
+  --sh:0 1px 3px rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);
+  --sh-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+  --r:10px;--r-sm:6px;--r-lg:14px;--r-xl:18px;
+  --tr:.15s ease;
+  --sb:220px;--dp:296px;--ap:368px
+}
+html,body{height:100%;font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text-1);font-size:14px;line-height:1.5;overflow:hidden}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+
+/* ── APP SHELL ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.main{flex:1;display:flex;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);min-width:var(--sb);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border-light)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#7C3AED,#2563EB);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:18px;height:18px;color:#fff}
+.logo-name{font-size:13px;font-weight:700;letter-spacing:-.3px;line-height:1.2}
+.logo-tag{font-size:10px;color:var(--text-3);font-weight:400}
+.sb-nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;padding:8px 8px 5px;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all var(--tr);color:var(--text-2);font-weight:500;font-size:13px;text-decoration:none;margin-bottom:1px}
+.nav-item:hover{background:var(--bg);color:var(--text-1)}
+.nav-item.active{background:var(--p-bg);color:var(--p)}
+.nav-icon{width:17px;height:17px;flex-shrink:0}
+.sb-sources{padding:10px 8px;border-top:1px solid var(--border-light)}
+.src-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;padding:0 8px 6px}
+.src-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all var(--tr);color:var(--text-2);font-size:12.5px;font-weight:500}
+.src-item:hover{background:var(--bg)}
+.src-icon{width:15px;height:15px;flex-shrink:0;color:var(--text-3)}
+.badge{margin-left:auto;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.badge-g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-br)}
+.sb-user{padding:10px 8px;border-top:1px solid var(--border-light)}
+.user-card{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all var(--tr)}
+.user-card:hover{background:var(--bg)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#2563EB);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-email{font-size:10.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-info{flex:1;min-width:0}
+
+/* ── DOC PANEL ── */
+.dp{width:var(--dp);min-width:var(--dp);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden;background:var(--bg)}
+.dp-head{padding:16px 14px 0}
+.panel-title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.panel-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.dp-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+
+/* cards */
+.card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:13px;box-shadow:var(--sh-sm)}
+.card-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.card-sub{font-size:11.5px;color:var(--text-3);margin-bottom:11px}
+
+/* drop zone */
+.drop{border:1.5px dashed var(--p-br);border-radius:var(--r);padding:22px 14px;text-align:center;cursor:pointer;background:var(--p-bg);display:flex;flex-direction:column;align-items:center;gap:7px;transition:all .2s}
+.drop:hover,.drop.over{border-color:var(--p);background:#EDE9FE;transform:translateY(-1px);box-shadow:0 0 0 3px rgba(124,58,237,.09)}
+.drop-icon{width:34px;height:34px;color:var(--p-ll)}
+.drop-text{font-size:12px;color:var(--text-2);font-weight:500}
+.btn-p{display:inline-flex;align-items:center;gap:5px;background:var(--p);color:#fff;border:none;border-radius:var(--r-sm);padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--tr);font-family:inherit}
+.btn-p:hover{background:#6D28D9;transform:translateY(-1px);box-shadow:0 4px 12px rgba(124,58,237,.25)}
+.drop-meta{display:flex;flex-direction:column;gap:1px;margin-top:2px}
+.drop-meta span{font-size:10.5px;color:var(--text-3)}
+
+/* info note */
+.info-note{background:var(--blue-bg);border:1px solid #BFDBFE;border-radius:var(--r-sm);padding:9px 11px;margin-top:9px;display:flex;gap:8px}
+.in-icon{width:13px;height:13px;color:var(--blue-l);flex-shrink:0;margin-top:1px}
+.in-title{font-size:11px;font-weight:600;color:var(--blue);margin-bottom:3px}
+.in-text{font-size:10.5px;color:#3B82F6;line-height:1.5}
+.sbadge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-right:3px;margin-top:3px}
+.sbadge.folder{background:#FEF3C7;color:#D97706;border:1px solid #FDE68A}
+.sbadge.web{background:var(--p-bg);color:var(--p);border:1px solid var(--p-br)}
+
+/* docs list */
+.docs-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden}
+.docs-head{padding:11px 13px;border-bottom:1px solid var(--border-light)}
+.docs-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.docs-count{font-size:10px;font-weight:600;color:var(--text-3);background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:20px}
+.search-row{display:flex;gap:5px}
+.sbox{flex:1;display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:5px 9px}
+.sbox input{border:none;background:transparent;font-size:12px;font-family:inherit;color:var(--text-1);width:100%;outline:none}
+.sbox input::placeholder{color:var(--text-3)}
+.si{width:12px;height:12px;color:var(--text-3);flex-shrink:0}
+.flt-btn{display:flex;align-items:center;gap:4px;padding:5px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;color:var(--text-2);cursor:pointer;font-family:inherit;font-weight:500;transition:all var(--tr)}
+.flt-btn:hover{background:var(--surface);border-color:#D1D5DB}
+.doc-list{overflow-y:auto;max-height:260px}
+.doc-item{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border-light);cursor:pointer;transition:background var(--tr)}
+.doc-item:hover{background:var(--bg)}
+.doc-item:last-child{border-bottom:none}
+.doc-ico{width:30px;height:30px;background:#FEF2F2;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.doc-ico svg{width:15px;height:15px;color:#EF4444}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.doc-meta{display:flex;align-items:center;gap:5px}
+.dmt{font-size:10.5px;color:var(--text-3)}
+.dms{width:3px;height:3px;border-radius:50%;background:var(--border)}
+.badge-ok{font-size:9.5px;font-weight:600;color:var(--green);background:var(--green-bg);border:1px solid var(--green-br);padding:1.5px 6px;border-radius:20px}
+.doc-time{font-size:10px;color:var(--text-3);white-space:nowrap}
+.more-btn{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--tr);color:var(--text-3)}
+.more-btn:hover{background:var(--bg);color:var(--text-1)}
+.more-btn svg{width:13px;height:13px}
+.doc-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-top:1px solid var(--border-light)}
+.pg-text{font-size:10.5px;color:var(--text-3)}
+.pg-btns{display:flex;gap:4px}
+.pg-btn{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-family:inherit;transition:all var(--tr)}
+.pg-btn:hover{background:var(--bg)}
+.pg-btn.on{background:var(--p);color:#fff;border-color:var(--p)}
+
+/* ── GRAPH PANEL ── */
+.gp{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.gp-head{padding:15px 18px 0}
+.gp-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.gp-title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.gp-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.gp-actions{display:flex;align-items:center;gap:5px}
+.ico-btn{width:31px;height:31px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--tr);border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.ico-btn:hover{background:var(--bg);color:var(--text-1)}
+.ico-btn svg{width:14px;height:14px}
+.node-search{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:5px 10px;transition:all var(--tr)}
+.node-search:focus-within{border-color:var(--p);box-shadow:0 0 0 2px rgba(124,58,237,.08)}
+.node-search input{border:none;background:transparent;font-size:12px;font-family:inherit;color:var(--text-1);width:120px;outline:none}
+.node-search input::placeholder{color:var(--text-3)}
+
+/* filter tabs */
+.graph-tabs{display:flex;align-items:center;gap:3px;padding:0 18px 12px}
+.gtab{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all var(--tr);color:var(--text-2);border:1px solid transparent}
+.gtab:hover{background:var(--surface);border-color:var(--border)}
+.gtab.on{background:var(--p-bg);color:var(--p);border-color:var(--p-br);font-weight:600}
+.tab-n{font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;background:rgba(124,58,237,.12);color:var(--p)}
+.gtab:not(.on) .tab-n{background:var(--border-light);color:var(--text-3)}
+
+/* graph canvas */
+.graph-area{flex:1;margin:0 14px 14px;background:var(--surface);border-radius:var(--r-xl);border:1px solid var(--border);box-shadow:var(--sh-sm);position:relative;overflow:hidden}
+.graph-svg{width:100%;height:100%}
+
+/* controls */
+.graph-ctrl{position:absolute;bottom:14px;left:14px;display:flex;flex-direction:column;gap:4px}
+.ctrl-btn{width:29px;height:29px;background:var(--surface);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--sh-sm);transition:all var(--tr);color:var(--text-2);font-size:14px;font-weight:600}
+.ctrl-btn:hover{background:var(--bg);box-shadow:var(--sh)}
+
+/* legend */
+.graph-legend{position:absolute;bottom:14px;right:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;box-shadow:var(--sh-sm)}
+.leg-title{font-size:9.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-2);margin-bottom:3px}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+
+/* minimap */
+.minimap{position:absolute;bottom:14px;right:146px;width:100px;height:64px;background:rgba(255,255,255,.95);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:var(--sh-sm);overflow:hidden}
+
+/* tooltip */
+.ttip{position:absolute;background:#1F2937;color:#fff;padding:5px 9px;border-radius:var(--r-sm);font-size:11px;font-weight:500;pointer-events:none;opacity:0;transition:opacity .15s;z-index:100;white-space:nowrap;box-shadow:var(--sh-md)}
+.ttip.show{opacity:1}
+
+/* ── AI PANEL ── */
+.ap{width:var(--ap);min-width:var(--ap);border-left:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden;background:var(--surface)}
+.ap-head{padding:16px 14px 12px;border-bottom:1px solid var(--border-light);flex-shrink:0}
+.ap-head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1px}
+.ai-badge{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--p);background:var(--p-bg);border:1px solid var(--p-br);padding:2px 8px;border-radius:20px}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ap-body{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* mode tabs */
+.mode-tabs{display:flex;padding:9px 12px;gap:4px;border-bottom:1px solid var(--border-light);flex-shrink:0}
+.mtab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px;border-radius:var(--r-sm);font-size:12px;font-weight:600;cursor:pointer;transition:all var(--tr);color:var(--text-2);background:var(--bg);border:1px solid transparent}
+.mtab:hover{color:var(--text-1)}
+.mtab.on{background:var(--surface);color:var(--p);border-color:var(--p-br);box-shadow:var(--sh-sm)}
+.mtab svg{width:13px;height:13px}
+
+/* query */
+.q-section{padding:12px 12px 0}
+.q-lbl{font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.q-examples{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.ex-chip{display:flex;align-items:center;gap:6px;padding:6px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11.5px;color:var(--text-2);cursor:pointer;transition:all var(--tr)}
+.ex-chip:hover{background:var(--p-bg);border-color:var(--p-br);color:var(--p)}
+.ex-chip svg{width:10px;height:10px;flex-shrink:0;color:var(--text-3)}
+.ex-chip:hover svg{color:var(--p)}
+.q-ta{width:100%;min-height:78px;border:1.5px solid var(--border);border-radius:var(--r);padding:9px 11px;font-family:inherit;font-size:13px;color:var(--text-1);background:var(--bg);resize:none;outline:none;transition:border-color var(--tr),box-shadow var(--tr);line-height:1.5}
+.q-ta:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,58,237,.08);background:var(--surface)}
+.q-ta::placeholder{color:var(--text-3)}
+.q-actions{display:flex;gap:5px;margin-top:7px;padding-bottom:9px}
+.btn-run{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#7C3AED,#2563EB);color:#fff;border:none;border-radius:var(--r-sm);padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all var(--tr);box-shadow:0 2px 8px rgba(124,58,237,.2)}
+.btn-run:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.btn-run svg{width:13px;height:13px}
+
+/* cypher editor */
+.cy-editor{display:none;background:#1E1E2E;border-radius:var(--r);overflow:hidden;border:1.5px solid #2D2D3F}
+.cy-head{display:flex;align-items:center;justify-content:space-between;padding:7px 11px;background:#16162A;border-bottom:1px solid #2D2D3F}
+.cy-lang{font-size:10px;font-weight:700;color:#A78BFA;letter-spacing:.5px;text-transform:uppercase}
+.cy-copy{font-size:10px;color:#6B7280;cursor:pointer;transition:color var(--tr)}
+.cy-copy:hover{color:#A78BFA}
+.cy-code{padding:11px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:11.5px;line-height:1.7;color:#CDD6F4;white-space:pre;overflow-x:auto}
+.ck{color:#CBA6F7}.cf{color:#89B4FA}.cs{color:#A6E3A1}.cv{color:#89DCEB}.cp{color:#F38BA8}
+
+/* divider */
+.div{height:1px;background:var(--border-light);margin:0 12px 11px}
+
+/* response */
+.resp-section{padding:0 12px 12px}
+.resp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.resp-lbl{font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px}
+.resp-meta{font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+.resp-card{background:linear-gradient(135deg,#F5F3FF,#EFF6FF);border:1px solid #E0D9FE;border-radius:var(--r);padding:11px;margin-bottom:9px}
+.resp-text{font-size:12.5px;color:var(--text-1);line-height:1.6;margin-bottom:7px}
+.resp-tags{display:flex;flex-wrap:wrap;gap:4px}
+.resp-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;background:#fff;border:1px solid var(--border);color:var(--text-2)}
+
+/* path */
+.path-sec{margin-bottom:9px}
+.path-title{font-size:12px;font-weight:700;color:var(--text-1);margin-bottom:1px}
+.path-sub{font-size:10.5px;color:var(--text-3);margin-bottom:7px}
+.path-flow{display:flex;align-items:center;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;gap:0}
+.pn{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0}
+.pn-bubble{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;text-align:center;line-height:1.1}
+.pn-label{font-size:9px;font-weight:600;color:var(--text-2);text-align:center;max-width:48px;line-height:1.2}
+.pn-type{font-size:8.5px;text-align:center;margin-top:1px}
+.pa{display:flex;flex-direction:column;align-items:center;padding:0 3px;flex-shrink:0;margin-top:-14px}
+.pa-line{width:22px;height:1.5px;background:linear-gradient(90deg,#A78BFA,#60A5FA)}
+.pa-arrow{width:0;height:0;border-left:5px solid #60A5FA;border-top:3px solid transparent;border-bottom:3px solid transparent;margin-left:21px;margin-top:-3px}
+.pa-rel{font-size:7.5px;color:var(--text-3);margin-top:4px;white-space:nowrap}
+
+/* visited */
+.vis-sec{margin-bottom:9px}
+.vis-title{font-size:10.5px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.vis-item{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--border-light);margin-bottom:4px;transition:all var(--tr)}
+.vis-item:hover{background:var(--p-bg);border-color:var(--p-br)}
+.vis-n{font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;background:var(--p-bg);color:var(--p);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vis-info{flex:1}
+.vis-name{font-size:12px;font-weight:600}
+.vis-type{font-size:10px;color:var(--text-3)}
+.vis-doc{font-size:10px;color:var(--text-3);text-align:right}
+
+/* cypher reveal */
+.cy-reveal-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);font-size:12px;font-weight:500;color:var(--text-2);cursor:pointer;font-family:inherit;transition:all var(--tr);margin-bottom:5px}
+.cy-reveal-btn:hover{background:var(--p-bg);border-color:var(--p-br);color:var(--p)}
+.cy-reveal-btn svg{width:13px;height:13px;transition:transform .2s}
+.cy-reveal-btn.open svg{transform:rotate(180deg)}
+.cy-reveal-box{display:none;background:#1E1E2E;border-radius:var(--r-sm);overflow:hidden;margin-bottom:9px;border:1px solid #2D2D3F}
+.cy-reveal-box.show{display:block}
+
+/* loading spinner in btn */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite;display:inline-block}
+
+/* node animations */
+.node-g{cursor:pointer;transition:transform .15s ease}
+.node-g:hover{transform-origin:var(--ox,0px) var(--oy,0px)}
+
+/* highlight path nodes */
+.on-path circle{stroke:#7C3AED!important;stroke-width:3!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/>
+          <line x1="12" y1="7.5" x2="5" y2="16.3"/><line x1="12" y1="7.5" x2="19" y2="16.3"/>
+          <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">DocGraph AI</div>
+        <div class="logo-tag">Inteligencia Documental</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="nav-lbl">Principal</div>
+    <div class="nav-item active" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      Extracción
+    </div>
+    <div class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="5" r="2.5"/><circle cx="4" cy="18" r="2.5"/><circle cx="20" cy="18" r="2.5"/><path d="M11 7.5l-5.5 8.5M13 7.5l5.5 8.5M6 18h12"/></svg>
+      Nodos
+    </div>
+    <div class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Consultas IA
+    </div>
+    <div class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Historial
+    </div>
+    <div class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Ajustes
+    </div>
+  </nav>
+
+  <div class="sb-sources">
+    <div class="src-lbl">Fuentes de documentos</div>
+    <div class="src-item">
+      <svg class="src-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+      Carpeta /docs
+      <span class="badge badge-g">Activo</span>
+    </div>
+    <div class="src-item">
+      <svg class="src-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      Subir documentos
+    </div>
+  </div>
+
+  <div class="sb-user">
+    <div class="user-card">
+      <div class="avatar">DM</div>
+      <div class="u-info">
+        <div class="user-name">Dumar Malpica</div>
+        <div class="user-email">dumarmalpica66@gmail.com</div>
+      </div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="color:var(--text-3);flex-shrink:0"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+<!-- ── DOC PANEL ── -->
+<div class="dp">
+  <div class="dp-head">
+    <div class="panel-title">Gestión Documental</div>
+    <div class="panel-sub">Administra tus archivos PDF</div>
+  </div>
+  <div class="dp-body">
+
+    <!-- Upload card -->
+    <div class="card">
+      <div class="card-title">Subir documentos</div>
+      <div class="card-sub">Arrastra y suelta archivos PDF o haz clic para seleccionar</div>
+      <div class="drop" id="dropZone" onclick="document.getElementById('fi').click()">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        <div class="drop-text">Arrastra tus archivos PDF aquí</div>
+        <button class="btn-p" onclick="event.stopPropagation();document.getElementById('fi').click()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+          Seleccionar archivos
+        </button>
+        <div class="drop-meta">
+          <span>Formatos soportados: PDF</span>
+          <span>Tamaño máximo: 50 MB por archivo</span>
+        </div>
+      </div>
+      <input type="file" id="fi" accept=".pdf" multiple style="display:none">
+
+      <div class="info-note">
+        <svg class="in-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div>
+          <div class="in-title">Dos modos de extracción disponibles</div>
+          <div class="in-text">
+            <span class="sbadge folder">📁 /docs</span> Carpeta del backend<br>
+            <span class="sbadge web">🌐 Web</span> Subida desde esta interfaz
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processed docs -->
+    <div class="docs-card">
+      <div class="docs-head">
+        <div class="docs-title-row">
+          <div class="card-title">Documentos procesados</div>
+          <span class="docs-count">3 docs</span>
+        </div>
+        <div class="search-row">
+          <div class="sbox">
+            <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Buscar documentos...">
+          </div>
+          <button class="flt-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+            Filtrar
+          </button>
+        </div>
+      </div>
+
+      <div class="doc-list">
+        <div class="doc-item">
+          <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+          <div class="doc-info">
+            <div class="doc-name">Contrato_Servicios.pdf</div>
+            <div class="doc-meta">
+              <span class="dmt">24 págs</span><span class="dms"></span>
+              <span class="dmt">1.2 MB</span><span class="dms"></span>
+              <span class="badge-ok">Procesado</span>
+            </div>
+          </div>
+          <div class="doc-right">
+            <span class="doc-time">hace 2h</span>
+            <div class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+          <div class="doc-info">
+            <div class="doc-name">Manual_Usuario.pdf</div>
+            <div class="doc-meta">
+              <span class="dmt">87 págs</span><span class="dms"></span>
+              <span class="dmt">4.7 MB</span><span class="dms"></span>
+              <span class="badge-ok">Procesado</span>
+            </div>
+          </div>
+          <div class="doc-right">
+            <span class="doc-time">hace 5h</span>
+            <div class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+          <div class="doc-info">
+            <div class="doc-name">Politicas_Privacidad.pdf</div>
+            <div class="doc-meta">
+              <span class="dmt">12 págs</span><span class="dms"></span>
+              <span class="dmt">0.8 MB</span><span class="dms"></span>
+              <span class="badge-ok">Procesado</span>
+            </div>
+          </div>
+          <div class="doc-right">
+            <span class="doc-time">ayer</span>
+            <div class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pager">
+        <span class="pg-text">1–3 de 3 documentos</span>
+        <div class="pg-btns">
+          <button class="pg-btn">‹</button>
+          <button class="pg-btn on">1</button>
+          <button class="pg-btn">›</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── GRAPH PANEL ── -->
+<div class="gp">
+  <div class="gp-head">
+    <div class="gp-title-row">
+      <div>
+        <div class="gp-title">Grafo de conocimiento</div>
+        <div class="gp-sub">Visualización de nodos extraídos y sus relaciones</div>
+      </div>
+      <div class="gp-actions">
+        <div class="node-search">
+          <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar nodos...">
+        </div>
+        <div class="ico-btn" title="Refrescar" onclick="animateGraph()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </div>
+        <div class="ico-btn" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6m0 0v6m0-6l-7 7M9 21H3m0 0v-6m0 6l7-7"/></svg>
+        </div>
+        <div class="ico-btn" title="Opciones de visualización">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graph-tabs">
+    <div class="gtab on" onclick="setTab(this)">Todos <span class="tab-n">12</span></div>
+    <div class="gtab" onclick="setTab(this)">Entidades <span class="tab-n">3</span></div>
+    <div class="gtab" onclick="setTab(this)">Conceptos <span class="tab-n">5</span></div>
+    <div class="gtab" onclick="setTab(this)">Cláusulas <span class="tab-n">3</span></div>
+    <div class="gtab" onclick="setTab(this)">Relaciones <span class="tab-n">11</span></div>
+  </div>
+
+  <div class="graph-area" id="graphArea">
+    <svg class="graph-svg" id="gsvg" viewBox="0 0 880 500" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="glow-p" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-n" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="3" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <marker id="arr" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0,7 3,0 6" fill="#D1D5DB" opacity=".8"/>
+        </marker>
+        <marker id="arr-p" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0,7 3,0 6" fill="#7C3AED"/>
+        </marker>
+      </defs>
+
+      <!-- EDGES -->
+      <g id="edges" opacity="0">
+        <!-- primary edges -->
+        <line class="edge-p" x1="440" y1="258" x2="268" y2="145" stroke="#E2D9F3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line class="edge-p" x1="440" y1="258" x2="652" y2="130" stroke="#E2D9F3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line class="edge-p" x1="440" y1="258" x2="730" y2="262" stroke="#E2D9F3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line class="edge-p" x1="440" y1="258" x2="568" y2="408" stroke="#E2D9F3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- secondary edges -->
+        <line class="edge-s" x1="265" y1="130" x2="135" y2="80" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="258" y1="158" x2="152" y2="212" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="575" y1="421" x2="665" y2="445" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="560" y1="425" x2="478" y2="490" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="742" y1="252" x2="840" y2="168" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="748" y1="278" x2="840" y2="305" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+        <line class="edge-s" x1="740" y1="280" x2="778" y2="408" stroke="#E9EAED" stroke-width="1.2" marker-end="url(#arr)"/>
+      </g>
+
+      <!-- EDGE LABELS -->
+      <g id="edge-labels" opacity="0" font-size="7.5" fill="#C4C9D4" font-family="Inter" text-anchor="middle">
+        <text x="332" y="188">CONTIENE_PARTES</text>
+        <text x="562" y="177">DEFINE_SERVICIOS</text>
+        <text x="600" y="252">ESTABLECE_CLÁUSULAS</text>
+        <text x="514" y="348">SUJETO_A_CONDICIONES</text>
+      </g>
+
+      <!-- NODES -->
+      <!-- Center: Contrato de Servicios -->
+      <g class="node-g" id="n-doc" data-name="Contrato de Servicios" data-type="Documento">
+        <circle cx="440" cy="258" r="46" fill="#7C3AED" opacity=".12" filter="url(#glow-p)"/>
+        <circle cx="440" cy="258" r="38" fill="#7C3AED" stroke="#fff" stroke-width="2.5"/>
+        <text x="440" y="254" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="700">Contrato de</text>
+        <text x="440" y="265" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="700">Servicios</text>
+      </g>
+
+      <!-- Partes -->
+      <g class="node-g" id="n-partes" data-name="Partes" data-type="Entidad">
+        <circle cx="263" cy="143" r="27" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+        <text x="263" y="147" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Partes</text>
+      </g>
+
+      <!-- Servicios -->
+      <g class="node-g" id="n-servicios" data-name="Servicios" data-type="Concepto">
+        <circle cx="655" cy="128" r="27" fill="#059669" stroke="#fff" stroke-width="2"/>
+        <text x="655" y="132" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Servicios</text>
+      </g>
+
+      <!-- Cláusulas -->
+      <g class="node-g" id="n-clausulas" data-name="Cláusulas" data-type="Cláusula">
+        <circle cx="734" cy="262" r="27" fill="#D97706" stroke="#fff" stroke-width="2"/>
+        <text x="734" y="266" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Cláusulas</text>
+      </g>
+
+      <!-- Condiciones -->
+      <g class="node-g" id="n-condiciones" data-name="Condiciones" data-type="Concepto">
+        <circle cx="571" cy="415" r="27" fill="#059669" stroke="#fff" stroke-width="2"/>
+        <text x="571" y="419" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Condiciones</text>
+      </g>
+
+      <!-- Cliente -->
+      <g class="node-g" id="n-cliente" data-name="Cliente" data-type="Entidad">
+        <circle cx="128" cy="78" r="21" fill="#3B82F6" stroke="#fff" stroke-width="1.5"/>
+        <text x="128" y="82" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Cliente</text>
+      </g>
+
+      <!-- Proveedor -->
+      <g class="node-g" id="n-prov" data-name="Proveedor" data-type="Entidad">
+        <circle cx="148" cy="214" r="21" fill="#3B82F6" stroke="#fff" stroke-width="1.5"/>
+        <text x="148" y="218" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Proveedor</text>
+      </g>
+
+      <!-- Duración -->
+      <g class="node-g" id="n-dur" data-name="Duración" data-type="Concepto">
+        <circle cx="668" cy="446" r="21" fill="#10B981" stroke="#fff" stroke-width="1.5"/>
+        <text x="668" y="450" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Duración</text>
+      </g>
+
+      <!-- Terminación -->
+      <g class="node-g" id="n-term" data-name="Terminación" data-type="Concepto">
+        <circle cx="476" cy="492" r="21" fill="#10B981" stroke="#fff" stroke-width="1.5"/>
+        <text x="476" y="496" font-size="8.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Terminación</text>
+      </g>
+
+      <!-- Confidencialidad -->
+      <g class="node-g" id="n-conf" data-name="Confidencialidad" data-type="Cláusula">
+        <circle cx="842" cy="166" r="21" fill="#F59E0B" stroke="#fff" stroke-width="1.5"/>
+        <text x="842" y="162" font-size="7.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Confiden-</text>
+        <text x="842" y="173" font-size="7.5" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">cialidad</text>
+      </g>
+
+      <!-- Prop. Intelectual -->
+      <g class="node-g" id="n-pi" data-name="Prop. Intelectual" data-type="Cláusula">
+        <circle cx="842" cy="308" r="21" fill="#F59E0B" stroke="#fff" stroke-width="1.5"/>
+        <text x="842" y="304" font-size="7" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Prop.</text>
+        <text x="842" y="314" font-size="7" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Intelectual</text>
+      </g>
+
+      <!-- Jurisdicción -->
+      <g class="node-g" id="n-jur" data-name="Jurisdicción" data-type="Cláusula">
+        <circle cx="782" cy="413" r="21" fill="#F59E0B" stroke="#fff" stroke-width="1.5"/>
+        <text x="782" y="417" font-size="8" fill="#fff" text-anchor="middle" font-family="Inter" font-weight="600">Jurisdicción</text>
+      </g>
+
+    </svg>
+
+    <!-- Controls -->
+    <div class="graph-ctrl">
+      <div class="ctrl-btn" onclick="zoom(1.15)" title="Zoom +">+</div>
+      <div class="ctrl-btn" onclick="zoom(0.87)" title="Zoom −">−</div>
+      <div class="ctrl-btn" onclick="resetZoom()" title="Restablecer" style="font-size:11px">⊡</div>
+    </div>
+
+    <!-- Minimap -->
+    <div class="minimap">
+      <svg viewBox="0 0 880 500" width="100%" height="100%">
+        <circle cx="440" cy="258" r="14" fill="#7C3AED" opacity=".7"/>
+        <circle cx="263" cy="143" r="9" fill="#2563EB" opacity=".6"/>
+        <circle cx="655" cy="128" r="9" fill="#059669" opacity=".6"/>
+        <circle cx="734" cy="262" r="9" fill="#D97706" opacity=".6"/>
+        <circle cx="571" cy="415" r="9" fill="#059669" opacity=".6"/>
+        <circle cx="128" cy="78" r="7" fill="#3B82F6" opacity=".5"/>
+        <circle cx="148" cy="214" r="7" fill="#3B82F6" opacity=".5"/>
+        <circle cx="668" cy="446" r="7" fill="#10B981" opacity=".5"/>
+        <circle cx="476" cy="492" r="7" fill="#10B981" opacity=".5"/>
+        <circle cx="842" cy="166" r="7" fill="#F59E0B" opacity=".5"/>
+        <circle cx="842" cy="308" r="7" fill="#F59E0B" opacity=".5"/>
+        <circle cx="782" cy="413" r="7" fill="#F59E0B" opacity=".5"/>
+      </svg>
+    </div>
+
+    <!-- Legend -->
+    <div class="graph-legend">
+      <div class="leg-title">Leyenda</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#7C3AED"></span>Documento</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#2563EB"></span>Entidad</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#059669"></span>Concepto</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#D97706"></span>Cláusula</div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="ttip" id="ttip"></div>
+  </div>
+</div>
+
+<!-- ── AI PANEL ── -->
+<div class="ap">
+  <div class="ap-head">
+    <div class="ap-head-row">
+      <div>
+        <div class="panel-title">Asistente IA</div>
+        <div class="panel-sub">Consulta tus documentos</div>
+      </div>
+      <div class="ai-badge"><span class="ai-dot"></span>En línea</div>
+    </div>
+  </div>
+
+  <div class="ap-body">
+
+    <!-- Mode tabs -->
+    <div class="mode-tabs">
+      <div class="mtab on" id="mt-nl" onclick="setMode('nl')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Lenguaje natural
+      </div>
+      <div class="mtab" id="mt-cy" onclick="setMode('cy')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        Cypher
+      </div>
+    </div>
+
+    <!-- NL mode -->
+    <div class="q-section" id="nl-mode">
+      <div class="q-lbl">Preguntas de ejemplo</div>
+      <div class="q-examples">
+        <div class="ex-chip" onclick="setQ('¿Cuál es la duración del contrato?')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+          ¿Cuál es la duración del contrato?
+        </div>
+        <div class="ex-chip" onclick="setQ('¿Qué cláusulas de confidencialidad existen?')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+          ¿Qué cláusulas de confidencialidad existen?
+        </div>
+        <div class="ex-chip" onclick="setQ('¿Qué obligaciones tiene el proveedor?')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+          ¿Qué obligaciones tiene el proveedor?
+        </div>
+      </div>
+      <textarea class="q-ta" id="q-ta" placeholder="Escribe tu pregunta sobre los documentos…"></textarea>
+      <div class="q-actions">
+        <button class="btn-run" id="btn-nl" onclick="runQ('nl')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Consultar
+        </button>
+      </div>
+    </div>
+
+    <!-- Cypher mode -->
+    <div class="q-section" id="cy-mode" style="display:none">
+      <div class="q-lbl">Editor Cypher · Neo4j</div>
+      <div class="cy-editor" style="display:block">
+        <div class="cy-head">
+          <span class="cy-lang">CYPHER · Neo4j</span>
+          <span class="cy-copy" onclick="copyCy()">Copiar</span>
+        </div>
+        <div class="cy-code" contenteditable="true" id="cy-input"><span class="ck">MATCH</span> (c:<span class="cv">Clausula</span>)-[:<span class="cf">PERTENECE_A</span>]->(d:<span class="cv">Documento</span>)
+<span class="ck">WHERE</span> c.<span class="cp">tema</span> = <span class="cs">'Confidencialidad'</span>
+<span class="ck">RETURN</span> c, d
+<span class="ck">LIMIT</span> <span class="cs">25</span></div>
+      </div>
+      <div class="q-actions" style="margin-top:8px">
+        <button class="btn-run" id="btn-cy" onclick="runQ('cy')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Ejecutar consulta
+        </button>
+      </div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- Response -->
+    <div class="resp-section">
+      <div class="resp-head">
+        <span class="resp-lbl">Respuesta generada</span>
+        <span class="resp-meta">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          1.2 s · GPT-4o
+        </span>
+      </div>
+
+      <div class="resp-card">
+        <div class="resp-text">
+          El contrato establece una <strong>duración de 12 meses</strong> a partir de la fecha de firma, con posibilidad de renovación automática por períodos iguales, salvo que alguna de las partes notifique su intención de no renovar con al menos <strong>30 días de anticipación</strong>.
+        </div>
+        <div class="resp-tags">
+          <span class="resp-tag">⏱ 12 meses</span>
+          <span class="resp-tag">🔄 Renovación automática</span>
+          <span class="resp-tag">📄 Cláusula 4.1</span>
+        </div>
+      </div>
+
+      <!-- Path visualization -->
+      <div class="path-sec">
+        <div class="path-title">Ruta de la respuesta</div>
+        <div class="path-sub">Camino de nodos que la IA siguió en el grafo para generar la respuesta</div>
+        <div class="path-flow">
+          <div class="pn">
+            <div class="pn-bubble" style="background:#7C3AED">CS</div>
+            <div class="pn-label">Contrato Servicios</div>
+            <div class="pn-type" style="color:#7C3AED">Documento</div>
+          </div>
+          <div class="pa">
+            <div style="display:flex;align-items:center">
+              <div class="pa-line"></div>
+              <div class="pa-arrow"></div>
+            </div>
+            <div class="pa-rel">SUJETO_A</div>
+          </div>
+          <div class="pn">
+            <div class="pn-bubble" style="background:#059669">CO</div>
+            <div class="pn-label">Condiciones</div>
+            <div class="pn-type" style="color:#059669">Concepto</div>
+          </div>
+          <div class="pa">
+            <div style="display:flex;align-items:center">
+              <div class="pa-line"></div>
+              <div class="pa-arrow"></div>
+            </div>
+            <div class="pa-rel">TIENE_DURACION</div>
+          </div>
+          <div class="pn">
+            <div class="pn-bubble" style="background:#10B981">DU</div>
+            <div class="pn-label">Duración</div>
+            <div class="pn-type" style="color:#10B981">Concepto</div>
+          </div>
+          <div class="pa">
+            <div style="display:flex;align-items:center">
+              <div class="pa-line"></div>
+              <div class="pa-arrow"></div>
+            </div>
+            <div class="pa-rel">PUEDE_TERMINAR</div>
+          </div>
+          <div class="pn">
+            <div class="pn-bubble" style="background:#10B981">TE</div>
+            <div class="pn-label">Terminación</div>
+            <div class="pn-type" style="color:#10B981">Concepto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visited nodes -->
+      <div class="vis-sec">
+        <div class="vis-title">Nodos visitados</div>
+        <div class="vis-item">
+          <div class="vis-n">1</div>
+          <div class="vis-info"><div class="vis-name">Contrato de Servicios</div><div class="vis-type">Documento</div></div>
+          <div class="vis-doc">Contrato_Servicios.pdf</div>
+        </div>
+        <div class="vis-item">
+          <div class="vis-n">2</div>
+          <div class="vis-info"><div class="vis-name">Condiciones</div><div class="vis-type">Concepto</div></div>
+          <div class="vis-doc">Contrato_Servicios.pdf</div>
+        </div>
+        <div class="vis-item">
+          <div class="vis-n">3</div>
+          <div class="vis-info"><div class="vis-name">Duración</div><div class="vis-type">Concepto</div></div>
+          <div class="vis-doc">Contrato_Servicios.pdf</div>
+        </div>
+        <div class="vis-item">
+          <div class="vis-n">4</div>
+          <div class="vis-info"><div class="vis-name">Terminación</div><div class="vis-type">Concepto</div></div>
+          <div class="vis-doc">Contrato_Servicios.pdf</div>
+        </div>
+      </div>
+
+      <!-- Cypher reveal -->
+      <button class="cy-reveal-btn" id="cy-rev-btn" onclick="toggleCyRev()">
+        <span style="display:flex;align-items:center;gap:6px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          Ver consulta Cypher ejecutada
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="rev-arr"><path d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div class="cy-reveal-box" id="cy-rev-box">
+        <div class="cy-head"><span class="cy-lang">CYPHER AUTO-GENERADO</span></div>
+        <div class="cy-code"><span class="ck">MATCH</span> path = (d:<span class="cv">Documento</span> {nombre: <span class="cs">'Contrato de Servicios'</span>})
+  -[:<span class="cf">SUJETO_A</span>]->(c:<span class="cv">Condicion</span>)
+  -[:<span class="cf">TIENE_DURACION</span>]->(dur:<span class="cv">Concepto</span>)
+  -[:<span class="cf">PUEDE_TERMINAR</span>]->(t:<span class="cv">Concepto</span>)
+<span class="ck">WHERE</span> dur.<span class="cp">valor</span> <span class="ck">IS NOT NULL</span>
+<span class="ck">RETURN</span> d, c, dur, t, path
+<span class="ck">LIMIT</span> <span class="cs">10</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── NAV ──
+function setNav(el){document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));el.classList.add('active')}
+
+// ── GRAPH TABS ──
+function setTab(el){document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+
+// ── MODE SWITCH ──
+function setMode(m){
+  const nlTab=document.getElementById('mt-nl'),cyTab=document.getElementById('mt-cy');
+  const nlMode=document.getElementById('nl-mode'),cyMode=document.getElementById('cy-mode');
+  if(m==='nl'){nlTab.classList.add('on');cyTab.classList.remove('on');nlMode.style.display='block';cyMode.style.display='none'}
+  else{cyTab.classList.add('on');nlTab.classList.remove('on');cyMode.style.display='block';nlMode.style.display='none'}
+}
+
+// ── QUERY ──
+function setQ(t){document.getElementById('q-ta').value=t;document.getElementById('q-ta').focus()}
+
+function runQ(type){
+  const btn=document.getElementById('btn-'+type);
+  const orig=btn.innerHTML;
+  btn.innerHTML='<span class="spin">◌</span> Procesando…';
+  btn.disabled=true;
+  setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false},1800)
+}
+
+// ── CYPHER COPY ──
+function copyCy(){
+  const text=document.getElementById('cy-input').innerText;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const el=document.querySelector('.cy-copy');
+  el.textContent='¡Copiado!';
+  setTimeout(()=>el.textContent='Copiar',1500)
+}
+
+// ── CYPHER REVEAL ──
+function toggleCyRev(){
+  const box=document.getElementById('cy-rev-box');
+  const btn=document.getElementById('cy-rev-btn');
+  const arr=document.getElementById('rev-arr');
+  box.classList.toggle('show');
+  btn.classList.toggle('open');
+  arr.style.transform=box.classList.contains('show')?'rotate(180deg)':'';
+}
+
+// ── ZOOM ──
+let scale=1;
+const svgEl=document.getElementById('gsvg');
+function zoom(f){scale=Math.min(Math.max(scale*f,.4),2.2);svgEl.style.transform=`scale(${scale})`;svgEl.style.transformOrigin='center center';svgEl.style.transition='transform .25s ease'}
+function resetZoom(){scale=1;svgEl.style.transform='scale(1)';svgEl.style.transition='transform .25s ease'}
+
+// ── GRAPH ANIMATION ──
+function animateGraph(){
+  const edges=document.getElementById('edges');
+  const labels=document.getElementById('edge-labels');
+  edges.style.transition='opacity 0s';edges.style.opacity='0';
+  labels.style.opacity='0';
+  document.querySelectorAll('.node-g').forEach(n=>{n.style.transition='none';n.style.opacity='0';n.style.transform='scale(.7)'})
+  setTimeout(()=>{
+    edges.style.transition='opacity .5s .1s';edges.style.opacity='1';
+    setTimeout(()=>{labels.style.transition='opacity .4s';labels.style.opacity='1'},400);
+    document.querySelectorAll('.node-g').forEach((n,i)=>{
+      setTimeout(()=>{n.style.transition='opacity .35s ease, transform .35s ease';n.style.opacity='1';n.style.transform='scale(1)'},i*55)
+    })
+  },80)
+}
+
+// ── TOOLTIP ──
+const ttip=document.getElementById('ttip');
+const area=document.getElementById('graphArea');
+document.querySelectorAll('.node-g').forEach(n=>{
+  n.addEventListener('mouseenter',e=>{
+    const name=n.dataset.name,type=n.dataset.type;
+    ttip.textContent=`${name}  ·  ${type}`;
+    ttip.classList.add('show');
+    // subtle scale
+    const c=n.querySelector('circle:not([r="46"])')||n.querySelector('circle');
+    if(c){c.style.transition='r .15s ease';c.style.filter='brightness(1.12)'}
+  });
+  n.addEventListener('mousemove',e=>{
+    const r=area.getBoundingClientRect();
+    ttip.style.left=(e.clientX-r.left+12)+'px';
+    ttip.style.top=(e.clientY-r.top-34)+'px';
+  });
+  n.addEventListener('mouseleave',()=>{
+    ttip.classList.remove('show');
+    const c=n.querySelector('circle:not([r="46"])')||n.querySelector('circle');
+    if(c){c.style.filter=''}
+  });
+});
+
+// ── DRAG & DROP ──
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over')});
+
+// ── INIT ──
+window.addEventListener('load',()=>animateGraph());
+</script>
+</body>
+</html>
